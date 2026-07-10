@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Fourtime — Visualizador de Pedidos</title>
+<script src="https://p.trellocdn.com/power-up.min.js"></script>
+</head>
+<body>
+<script>
+/* =========================================================
+   Fourtime — Visualizador de Pedidos (.html) para Trello
+   Conector principal: reivindica anexos .html e mostra
+   uma seção com o visualizador embutido no cartão.
+   ========================================================= */
+
+var ICON = 'https://cdn-icons-png.flaticon.com/128/1126/1126873.png';
+
+function isHtmlAttachment(att) {
+  var name = (att.name || '').toLowerCase();
+  var url  = (att.url  || '').toLowerCase();
+  // cobre uploads no Trello (nome) e anexos por link (url)
+  return name.endsWith('.html') || name.endsWith('.htm') ||
+         url.split('?')[0].endsWith('.html') || url.split('?')[0].endsWith('.htm');
+}
+
+TrelloPowerUp.initialize({
+  'attachment-sections': function (t, options) {
+    var claimed = options.entries.filter(isHtmlAttachment);
+    if (claimed.length === 0) return [];
+
+    // Uma seção por anexo .html, cada uma com seu próprio viewer
+    return claimed.map(function (att) {
+      return {
+        title: 'Pedido: ' + (att.name || 'documento.html'),
+        claimed: [att],
+        icon: ICON,
+        content: {
+          type: 'iframe',
+          url: t.signUrl('./viewer.html', { url: att.url, name: att.name || '' }),
+          height: 720
+        }
+      };
+    });
+  }
+}, {
+  appKey: 'SUA_API_KEY_AQUI',        // ← cole aqui a API key do admin de Power-Ups
+  appName: 'Fourtime Viewer'
+});
+</script>
+</body>
+</html>
